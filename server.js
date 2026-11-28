@@ -727,6 +727,13 @@ const tick = () => {
         saveState();
         syncHosts();
     }
+    if (state.night.pending && !nightActive()) {
+        const { pending, ...night } = state.night;
+        state.night = { ...night, ...pending };
+        saveState();
+        syncHosts();
+        console.log(`Night lock now ${state.night.from}–${state.night.until}.`);
+    }
     Object.entries(state.timers).forEach(([id, t]) => {
         if (t.pending && dayKey() >= t.pending.effectiveDay) {
             accrueTimers();
@@ -825,6 +832,7 @@ const publicState = () => {
         loop: loopStatus(),
         night: {
             enabled: state.night.enabled,
+            pending: state.night.pending || null,
             from: state.night.from,
             until: state.night.until,
             active: nightActive(),
@@ -1197,8 +1205,8 @@ app.put('/api/night/sites/:domain', (req, res) => {
 });
 
 app.put('/api/night', (req, res) => {
-    if (nightLocked(res)) return;
     const next = { ...state.night };
+    delete next.pending;
     if (req.body.enabled !== undefined) next.enabled = Boolean(req.body.enabled);
     for (const key of ['from', 'until']) {
         if (req.body[key] === undefined) continue;
@@ -1206,6 +1214,12 @@ app.put('/api/night', (req, res) => {
         next[key] = req.body[key];
     }
     if (next.from === next.until) return fail(res, 400, 'Start and end can’t be the same.');
+    // While the lock is on, changes wait until it ends.
+    if (nightActive()) {
+        state.night.pending = { enabled: next.enabled, from: next.from, until: next.until };
+        saveState();
+        return res.json(publicState());
+    }
     withHosts(res, () => { state.night = next; });
 });
 
