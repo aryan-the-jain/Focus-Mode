@@ -27,6 +27,14 @@ const hostOf = (url) => {
 const onDomain = (host, domain) => host === domain || host.endsWith(`.${domain}`);
 const isYouTube = (url) => onDomain(hostOf(url), 'youtube.com');
 
+const isShorts = (url) => {
+    try {
+        return isYouTube(url) && /^\/shorts(\/|$)/.test(new URL(url).pathname);
+    } catch {
+        return false;
+    }
+};
+
 const blockedUrl = (url, reason) => `${chrome.runtime.getURL('blocked.html')}?r=${encodeURIComponent(reason)}&u=${encodeURIComponent(url || '')}`;
 
 // Which loop-breaker app (gmail, outlook, linkedin) a URL belongs to, if any.
@@ -42,6 +50,7 @@ const blockReason = (url) => {
     if (!status || !url || url.startsWith('chrome')) return null;
     const host = hostOf(url);
     if (onDomain(host, 'youtube.com') && !status.allowed) return 'youtube';
+    if (isShorts(url) && status.reason !== 'pass') return 'shorts'; // even with time left
     if (status.loop && status.loop.active && loopApp(url)) return 'loop';
     for (const [id, t] of Object.entries(status.timers || {})) {
         if (!t.allowed && onDomain(host, t.domain)) return `timer:${id}`;

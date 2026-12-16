@@ -19,6 +19,7 @@ const meter = (used, total, label) => {
 // Is the site we came from allowed again?
 const allowedNow = (s) => {
     if (reason === 'loop') return !s.loop.active;
+    if (reason === 'shorts') return s.reason === 'pass';
     if (reason === 'fun') return !s.entertainment.reason;
     if (reason.startsWith('timer:')) return s.timers[reason.slice(6)].allowed;
     return s.allowed;
@@ -50,6 +51,9 @@ const render = (s) => {
     if (reason === 'loop') {
         copy = ['You’re going in circles', `Flipping between Gmail, Outlook and LinkedIn. They’re blocked until ${clock(s.loop.until || Date.now())}. Pick one thing and start.`];
         $('work').hidden = false;
+        $('meter').hidden = true;
+    } else if (reason === 'shorts') {
+        copy = ['Shorts are off', 'Regular videos still work while you have time left.'];
         $('meter').hidden = true;
     } else if (reason === 'fun') {
         const r = s.entertainment.reason || s.reason;

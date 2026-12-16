@@ -41,6 +41,20 @@
         });
     } catch { /* extension was reloaded */ }
 
+    // Hide Shorts from the feed, search, channels and sidebar, except during a pass.
+    const hideShorts = document.createElement('style');
+    hideShorts.textContent = `
+        ytd-reel-shelf-renderer,
+        ytd-rich-shelf-renderer[is-shorts],
+        ytd-rich-section-renderer:has(ytd-rich-shelf-renderer[is-shorts]),
+        grid-shelf-view-model:has(a[href^="/shorts/"]),
+        ytd-rich-item-renderer:has(a[href^="/shorts/"]),
+        ytd-video-renderer:has(a[href^="/shorts/"]),
+        ytd-guide-entry-renderer:has(a[title="Shorts"]),
+        ytd-mini-guide-entry-renderer:has(a[title="Shorts"], a[href^="/shorts"]),
+        yt-tab-shape[tab-title="Shorts"] { display: none !important; }`;
+    (document.head || document.documentElement).appendChild(hideShorts);
+
     // Countdown pill ------------------------------------------------------
 
     const host = document.createElement('div');
@@ -76,6 +90,7 @@
 
     const setStatus = (s) => {
         status = s;
+        hideShorts.disabled = Boolean(s && s.reason === 'pass');
         if (s && s.reason === 'open') {
             remainingMs = s.remainingMs;
             lastTick = Date.now();

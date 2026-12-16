@@ -1,7 +1,7 @@
 {
     "manifest_version": 3,
     "name": "Focus Mode: YouTube meter",
-    "version": "1.1.0",
+    "version": "1.2.0",
     "description": "Meters YouTube and LinkedIn by the time you actually spend on them, breaks inbox-hopping loops, and closes sites when time's up.",
     "permissions": [
         "tabs",

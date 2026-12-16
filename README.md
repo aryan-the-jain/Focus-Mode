@@ -15,6 +15,7 @@ It works by editing `/etc/hosts`, so it doesn't depend on a browser extension th
 
 **Limits** (with the Chrome extension)
 - **One shared entertainment budget.** Pick any sites and they share a daily time budget, a maximum sitting length and a break after each sitting, within the hours you set. Time only counts while a site is the tab in front of you or is playing sound, so pausing or switching tabs stops the clock.
+- **No Shorts.** YouTube Shorts are blocked and hidden from the page, while regular videos still work within your limits.
 - **Per-site daily timers** for sites you want to keep short.
 - **Night lock.** Block a list of sites every night between times you choose.
 - **Loop breaker.** Bouncing between a set of sites again and again (inboxes, feeds) blocks them for a while, with a one-click way to start a focus session instead.
