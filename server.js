@@ -103,6 +103,8 @@ const defaultState = () => ({
     timerUsage: {}, // 'YYYY-MM-DD' -> { timerId: ms }
     // Weekly pass: once a week, on this day, entertainment is uncapped until the 4am reset.
     pass: { day: 5, activeUntil: 0, usedWeek: null }, // day: 0 = Sunday ... 5 = Friday
+    // One-off exception: these entertainment sites are open and unmetered until this time.
+    openSites: { sites: [], until: 0 },
     // Loop breaker: bouncing between inbox-type sites blocks them for a while.
     loop: {
         enabled: true,
@@ -627,11 +629,14 @@ const nightActive = (now = Date.now()) => {
 // budget and sittings, and they're all blocked together when it says no.
 const youtubeBreak = (now = Date.now()) => youtubeAccess(now).reason === 'cooldown';
 
-const meteredEntertainment = () => state.night.sites.filter((d) => !state.night.breakExempt.includes(d));
+// Sites opened by a one-off exception. Focus sessions still block them.
+const openSitesNow = (now = Date.now()) => (state.mode === 'idle' && now < state.openSites.until ? state.openSites.sites : []);
+
+const meteredEntertainment = () => state.night.sites.filter((d) => !state.night.breakExempt.includes(d) && !openSitesNow().includes(d));
 
 const entertainmentBlocked = (now = Date.now()) => {
     if (passActive(now) && state.mode === 'idle') return [];
-    if (nightActive(now)) return state.night.sites;
+    if (nightActive(now)) return state.night.sites.filter((d) => !openSitesNow(now).includes(d));
     if (state.allowance.enabled && !youtubeAccess(now).allowed) return meteredEntertainment();
     return [];
 };
@@ -720,7 +725,7 @@ const tick = () => {
     // limit reached, break over, extension disconnects).
     const access = youtubeAccess();
     // Same for LinkedIn's timer and the loop breaker.
-    const limitsKey = JSON.stringify([Object.keys(state.timers).map((id) => timerAllowed(id)), loopActive()]);
+    const limitsKey = JSON.stringify([Object.keys(state.timers).map((id) => timerAllowed(id)), loopActive(), openSitesNow()]);
     if (limitsKey !== lastLimitsKey) {
         lastLimitsKey = limitsKey;
         accrueTimers();
