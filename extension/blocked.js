@@ -16,11 +16,18 @@ const meter = (used, total, label) => {
     $('meter-label').textContent = label;
 };
 
+// One site can be open while the rest of the entertainment list is still blocked.
+const siteBlocked = (s) => {
+    let host = '';
+    try { host = new URL(returnUrl).hostname.toLowerCase(); } catch { /* keep it blocked */ }
+    return !host || s.entertainment.sites.some((d) => host === d || host.endsWith(`.${d}`));
+};
+
 // Is the site we came from allowed again?
 const allowedNow = (s) => {
     if (reason === 'loop') return !s.loop.active;
     if (reason === 'shorts') return s.reason === 'pass';
-    if (reason === 'fun') return !s.entertainment.reason;
+    if (reason === 'fun') return !s.entertainment.reason || !siteBlocked(s);
     if (reason.startsWith('timer:')) return s.timers[reason.slice(6)].allowed;
     return s.allowed;
 };
